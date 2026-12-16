@@ -2,8 +2,18 @@
 ===============================
 
 Starting it
-  Double-click "Tiny Rogues Editor" (shortcut on your Desktop, or in this folder).
-  It takes a few seconds to load.
+  Double-click "Tiny Rogues Editor.exe". It takes a few seconds to load.
+  It finds a normal Steam install of Tiny Rogues by itself; otherwise it asks
+  you to pick the game's folder (the one containing "Tiny Rogues.exe").
+  If Windows says "Windows protected your PC", click "More info", then
+  "Run anyway". This appears because the program isn't digitally signed.
+
+Background picture (optional)
+  Put a picture named "background.png" in the same folder as the program.
+  1920 x 1080 works well. The picture is stretched to fill the window, and
+  a little is trimmed off the edges, so keep important parts near the middle.
+  It's darkened a bit so the text stays readable. Turn it on or off with the
+  "Background picture" tick box at the bottom.
 
 Changing something
   1. Pick a category on the left (Enemies, Bosses, Weapons, Equipment...).
@@ -60,6 +70,5 @@ After a game update
   If a big update changes how the game stores its data, the editor may
   need to be rebuilt.
 
-Folders
-  App     - the editor program
-  Source  - the editor's code (only needed to rebuild it)
+Source code and updates
+  https://github.com/Megamole123/Tiny-Rogues-Editor

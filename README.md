@@ -29,6 +29,12 @@ Changed values are highlighted, and the original value is shown next to them. Th
 - **Undo** throws away anything you haven't saved yet.
 - **Won't save while the game is running.** It asks you to close Tiny Rogues first.
 
+## Download
+
+Get the latest ZIP from the [Releases page](https://github.com/Megamole123/Tiny-Rogues-Editor/releases/latest), unzip it anywhere, and run **Tiny Rogues Editor.exe**. You don't need to install anything else. Windows 10/11 64-bit is required.
+
+Windows may say "Windows protected your PC", because the program isn't digitally signed. Click **More info → Run anyway**.
+
 ## Using it
 
 1. Start **Tiny Rogues Editor.exe**. It finds a normal Steam install of the game by itself. Otherwise it asks you where the game is.
