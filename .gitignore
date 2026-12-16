@@ -1,0 +1,20 @@
+# Build output
+Source/bin/
+Source/obj/
+App/
+publish/
+
+# Editor / IDE files
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Windows shortcuts (they contain local paths)
+*.lnk
+
+# Personal background picture (put your own background.png in Source/ or next to the .exe)
+Source/background.png
+
+# Files the editor writes while saving
+*.editor-new

@@ -1,1 +1,75 @@
-# Tiny-Rogues-Editor
+# Tiny Rogues Editor
+
+A simple Windows program for changing the game data of [Tiny Rogues](https://store.steampowered.com/app/2088570/Tiny_Rogues/).
+You can change enemies, bosses, weapons, equipment, class skills and more. Pick something from a list, type a new number, and save.
+You don't need to know anything about Unity or modding.
+
+> **Unofficial fan tool.** It isn't made by or affiliated with the developers of Tiny Rogues. Use it at your own risk, and only on your own copy of the game.
+
+## What you can change
+
+- **Enemies and bosses:** health, armor, speed, weaknesses, resistances, names, enrage phases, and touch damage
+- **Boss and enemy attacks:** number of bullets, spread, speed, and delays, grouped by boss
+- **Weapons:** damage range, attack speed, stat scaling, rarity, and damage type
+- **Equipment, consumables, and traits**
+- **Character classes:**
+  - starting stats
+  - starting weapon, starting equipment, and starting consumables
+  - which **active skill** and **passive ability** a class has
+- **Class active skills:** mana cost, cooldown, cast time, and damage
+- **Weapon enchantments, companions, status effects, set bonuses, and permanent upgrades**
+
+Changed values are highlighted, and the original value is shown next to them. The most useful settings (health, damage, attack speed…) are in **bold**.
+
+## Safety features
+
+- **Automatic backup.** The first time you save, the editor copies the original game file to `Tiny Rogues_Data\Tiny Rogues Editor Backup`. **Restore Original Game Files** puts it back in one click.
+- **Changes survive game updates.** Every saved change is also kept in a list in `%AppData%\TinyRoguesEditor\my-changes.json`. When Steam updates or repairs the game, the editor notices on its next start. It then offers to put your changes back and makes a fresh backup of the new game files. If an update removed something you had changed, the editor tells you which changes could not be applied.
+- **Checks what you type.** Numbers are range-checked, yes/no settings use tick boxes, and lists use drop-downs, so you can't type a value the game can't read.
+- **Undo** throws away anything you haven't saved yet.
+- **Won't save while the game is running.** It asks you to close Tiny Rogues first.
+
+## Using it
+
+1. Start **Tiny Rogues Editor.exe**. It finds a normal Steam install of the game by itself. Otherwise it asks you where the game is.
+2. Pick a category on the left, then the thing you want to change. The search box helps you find it.
+3. Click a value on the right and change it.
+4. Close the game and press **Save Changes to Game**.
+5. Start the game and try it out.
+
+See [HOW TO USE.txt](HOW%20TO%20USE.txt) for more tips.
+
+**Optional extras:** there's a dark mode (on by default). You can also put a picture named `background.png` next to the program to use it as the editor's background.
+
+## Building from source
+
+Requirements: Windows and the [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0).
+
+```
+cd Source
+dotnet publish -c Release -o ..\App
+```
+
+Then run `App\Tiny Rogues Editor.exe`.
+
+## How it works
+
+Tiny Rogues is a Unity game built with IL2CPP, and its asset files don't contain field layouts. The editor rebuilds them from the game's own `GameAssembly.dll` and `global-metadata.dat`:
+
+- It uses [AssetsTools.NET](https://github.com/nesrak1/AssetsTools.NET) and its Cpp2IL add-on for this.
+- LibCpp2IL supplies names for enum values and flags.
+
+Almost all gameplay data lives in `resources.assets` as MonoBehaviours. The editor reads them, shows them as a table, and writes back only the objects you changed. Everything it can't safely edit stays untouched, byte for byte.
+
+A big game update can change how the data is laid out. If that happens, the editor may need updating too.
+
+## License
+
+The editor's code is released under the [GNU General Public License v3.0](LICENSE). This doesn't cover Tiny Rogues itself or any of its content.
+
+## Credits
+
+- [AssetsTools.NET](https://github.com/nesrak1/AssetsTools.NET) by nesrak1
+- `classdata.tpk` from [UABEA](https://github.com/nesrak1/UABEA)
+- Cpp2IL / LibCpp2IL by Samboy063
+- Tiny Rogues is made by its developers, and all game content belongs to them. This repository contains no game files.

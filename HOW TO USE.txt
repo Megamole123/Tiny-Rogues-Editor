@@ -1,0 +1,65 @@
+﻿TINY ROGUES EDITOR - HOW TO USE
+===============================
+
+Starting it
+  Double-click "Tiny Rogues Editor" (shortcut on your Desktop, or in this folder).
+  It takes a few seconds to load.
+
+Changing something
+  1. Pick a category on the left (Enemies, Bosses, Weapons, Equipment...).
+  2. Pick the thing you want to change. Use the search box to find it quickly.
+  3. Click a value on the right and change it.
+       - Numbers: type a new number.
+       - Tick boxes: click to switch Yes / No.
+       - Lists: pick a new choice from the drop-down.
+     Changed values turn YELLOW, and the Notes column shows the original value.
+     The most useful settings (health, damage, attack speed...) are in bold.
+  4. Close the game, then press "Save Changes to Game".
+  5. Start the game and try it out.
+
+Good to know
+  - Weapon damage is in the "Attack" section under each weapon:
+    "Damage Range (min)" and "Damage Range (max)".
+  - Class skills: "Class Active Skills" lets you edit each class's skill
+    (mana cost, recharge, cooldown, cast time, and its damage in the
+    "Attack" section). To GIVE a class a different skill, go to
+    "Character Classes", pick the class, and change the "Active Skill"
+    drop-down at the top. "Starting Weapon", "Starting Equipment" and
+    "Passive Ability" work the same way. Equipment choices show their kind
+    in [brackets] - it's safest to swap a [Helmet] for another [Helmet].
+  - Boss attack patterns (number of bullets, spread, speed, delays) are under
+    "Boss & Enemy Attacks", grouped by boss name.
+  - Effects shown under an item (for example "Simple Stat") can be shared with
+    other items. Changing one changes it everywhere it is used.
+  - The editor can change numbers and settings, but not how the game's code
+    behaves (for example, it can't invent a brand new attack).
+
+Undoing things
+  - "Undo Unsaved Changes" throws away edits you haven't saved yet.
+  - "Restore Original Game Files" puts back the untouched game files.
+    The first time you save, the editor stores a copy of the original file in:
+      Tiny Rogues_Data\Tiny Rogues Editor Backup
+  - Steam can also repair the game: right-click Tiny Rogues > Properties >
+    Installed Files > Verify integrity of game files.
+
+After a game update
+  Your changes are remembered. Every time you save, the editor adds your
+  changes to a list on your PC (it is not inside the game folder):
+    %AppData%\TinyRoguesEditor\my-changes.json
+  When Steam updates or repairs the game, your changes disappear from the
+  game files. The next time you open the editor it notices this and asks:
+    Yes    = put my changes back
+    No     = forget them and use the game as it is now
+    Cancel = not now, ask me next time
+  It also makes a fresh backup of the new game files for you.
+  If the update removed or renamed something you changed, the editor tells
+  you which changes could not be put back.
+  Updating the editor itself does not affect this list either.
+  "Restore Original Game Files" also clears the list (a dated copy of the
+  old list is kept in the same folder, just in case).
+  If a big update changes how the game stores its data, the editor may
+  need to be rebuilt.
+
+Folders
+  App     - the editor program
+  Source  - the editor's code (only needed to rebuild it)
