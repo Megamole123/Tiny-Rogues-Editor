@@ -24,9 +24,16 @@
     <None Update="classdata.tpk">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+
+  <!-- A personal background.png is used in your own builds, but never put into a public release. -->
+  <ItemGroup Condition="'$(PublicRelease)' != 'true'">
     <None Update="background.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+  <ItemGroup Condition="'$(PublicRelease)' == 'true'">
+    <None Remove="background.png" />
   </ItemGroup>
 
 </Project>

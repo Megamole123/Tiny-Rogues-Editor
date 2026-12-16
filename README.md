@@ -58,6 +58,14 @@ dotnet publish -c Release -o ..\App
 
 Then run `App\Tiny Rogues Editor.exe`.
 
+To make the public release ZIP (a single self-contained `.exe` that starts with default settings):
+
+```
+powershell -ExecutionPolicy Bypass -File build-release.ps1
+```
+
+The ZIP is written to `publish\`. Settings, the list of saved changes and the game folder location are stored per user in `%AppData%\TinyRoguesEditor`, never next to the program, so a release never contains anyone's personal settings or edits.
+
 ## How it works
 
 Tiny Rogues is a Unity game built with IL2CPP, and its asset files don't contain field layouts. The editor rebuilds them from the game's own `GameAssembly.dll` and `global-metadata.dat`:
