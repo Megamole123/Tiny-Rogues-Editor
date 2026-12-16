@@ -35,6 +35,12 @@ Get the latest ZIP from the [Releases page](https://github.com/Megamole123/Tiny-
 
 Windows may say "Windows protected your PC", because the program isn't digitally signed. Click **More info → Run anyway**.
 
+### It's real and safe
+
+Tiny Rogues Editor v1.0.0 was scanned on Hybrid Analysis by 26 antivirus engines, and **none of them flagged it** (threat score 0 / 100):
+
+![Hybrid Analysis result for Tiny-Rogues-Editor-v1.0.0-windows.zip: 0/26 antivirus detections, threat score 0/100](docs/virus-scan-v1.0.0.png)
+
 ## Using it
 
 1. Start **Tiny Rogues Editor.exe**. It finds a normal Steam install of the game by itself. Otherwise it asks you where the game is.
