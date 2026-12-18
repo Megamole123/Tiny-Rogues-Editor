@@ -563,7 +563,7 @@ public class MainForm : Form
         "duration", "radius", "rotationSpeed", "repeats", "delay", "shotDelay", "speed", "damage", "cooldown",
         "strengthScaling", "dexterityScaling", "intelligenceScaling", "tickRate", "projectileSpeed",
         "manaCost", "manaRecoveryRate", "castTime", "skillName", "jumpPower",
-        "masteryXpMultiplier", "paragonXpStep"
+        "masteryXpMultiplier", "paragonXpStep", "masteryLevelCount"
     };
 
     static bool IsKeySetting(Row row)

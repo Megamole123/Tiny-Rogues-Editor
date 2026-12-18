@@ -18,7 +18,7 @@ You don't need to know anything about Unity or modding.
   - which **active skill** and **passive ability** a class has
 - **Class active skills:** mana cost, cooldown, cast time, and damage
 - **Weapon enchantments, companions, status effects, set bonuses, and permanent upgrades**
-- **Mastery:** the XP cost of each of the 30 mastery levels (or all at once with a multiplier) and the paragon level cost. You get 1 perk point per mastery level.
+- **Mastery:** the highest mastery level (normally 30, from 1 to 500), the XP cost of each level (or all at once with a multiplier) and the paragon level cost. You get 1 perk point per mastery level.
 
 Changed values are highlighted, and the original value is shown next to them. The most useful settings (health, damage, attack speed…) are in **bold**.
 
@@ -82,7 +82,7 @@ Tiny Rogues is a Unity game built with IL2CPP, and its asset files don't contain
 
 Almost all gameplay data lives in `resources.assets` as MonoBehaviours. The editor reads them, shows them as a table, and writes back only the objects you changed. Everything it can't safely edit stays untouched, byte for byte.
 
-The mastery numbers aren't data. They're constants written into the game's code, so the editor finds them by decoding the mastery functions in `GameAssembly.dll` with [Iced](https://github.com/icsharpcode/Iced), changing only those numbers in place. It offers the mastery settings only if the code looks exactly as expected, so after a game update it either finds the right spots again or leaves the file alone.
+The mastery numbers aren't data. They're constants written into the game's code, so the editor finds them by decoding the mastery functions in `GameAssembly.dll` with [Iced](https://github.com/icsharpcode/Iced), changing only those numbers in place. It offers the mastery settings only if the code looks exactly as expected, so after a game update it either finds the right spots again or leaves the file alone. The game fills its list of levels with one "add" block per level, so to change how many levels there are, the editor replaces those blocks with a short loop that does the same "add" over a table of XP costs stored in the space they used. The new code is checked by decoding it again before anything is written.
 
 A big game update can change how the data is laid out. If that happens, the editor may need updating too.
 

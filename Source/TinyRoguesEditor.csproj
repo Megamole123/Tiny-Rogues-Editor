@@ -11,7 +11,7 @@
     <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <NoWarn>CS8618;CS8602;CS8604</NoWarn>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>Tiny Rogues Editor</Product>
   </PropertyGroup>
 
