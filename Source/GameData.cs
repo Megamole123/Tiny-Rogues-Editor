@@ -45,6 +45,12 @@ public class Row
     public string Note = "";
     /// <summary>For Link rows: the things that can be picked (name, id).</summary>
     public List<(string Name, long Id)>? Choices;
+    /// <summary>Optional limits for whole numbers.</summary>
+    public long? Min, Max;
+    /// <summary>For settings that change several other values at once (e.g. an XP multiplier).</summary>
+    public Func<string, string?>? CustomSet;
+    /// <summary>Redraw the whole table after a change (other values or notes depend on this one).</summary>
+    public bool RedrawAfterChange;
 
     public string ChoiceName(long id)
     {
@@ -129,6 +135,7 @@ public partial class GameData
             am.UseMonoTemplateFieldCache = true;
             var found = FindCpp2IlFiles.Find(DataFolder);
             if (!found.success) throw new Exception("Could not find the game's code files (GameAssembly.dll / global-metadata.dat).");
+            asmPath = found.asmPath;
             am.MonoTempGenerator = new Cpp2IlTempGenerator(found.metaPath, found.asmPath);
         }
 
@@ -169,6 +176,8 @@ public partial class GameData
 
         progress("Sorting everything into categories...");
         BuildCategories();
+        progress("Reading the mastery settings...");
+        LoadCodeValues();
     }
 
     public AssetTypeValueField GetFields(Entry e)
@@ -412,6 +421,7 @@ public partial class GameData
 
     public List<Row> BuildRows(Entry main)
     {
+        if (main.File.FileName == CodeFileName) return MasteryRows();
         var rows = new List<Row>();
         var visited = new HashSet<(string, long)> { main.Key };
         var queue = new List<(Entry e, string title, int depth)>();
@@ -719,6 +729,7 @@ public partial class GameData
     /// <summary>Changes a value. Returns an error message, or null if it worked.</summary>
     public string? SetValue(Row row, string text)
     {
+        if (row.CustomSet != null) return row.CustomSet(text);
         var f = row.Field!;
         string before = ValueText(f);
         var vt = f.Value!.ValueType;
@@ -738,6 +749,7 @@ public partial class GameData
                 if (!TryParseNumber(text, out double d)) return $"\"{text}\" is not a number.";
                 if (d != Math.Floor(d)) return "This setting only accepts whole numbers (no decimals).";
                 long l = (long)d;
+                if (row.Min.HasValue && row.Max.HasValue && (l < row.Min || l > row.Max)) return Range(row.Min.Value, row.Max.Value);
                 switch (vt)
                 {
                     case AssetValueType.Bool: f.AsBool = l != 0; break;
@@ -776,6 +788,7 @@ public partial class GameData
     public void DiscardChanges()
     {
         foreach (var k in dirtyObjects) fieldCache.Remove(k);
+        if (dirtyObjects.Any(k => k.Item1 == CodeFileName)) ReadCodeValues();
         dirtyObjects.Clear();
         Changes.Clear();
     }
@@ -826,13 +839,19 @@ public partial class GameData
             System.IO.File.Copy(tmp, lf.FullPath, true);
             System.IO.File.Delete(tmp);
         }
+        var names = written.Select(w => w.file.FileName).ToList();
+        if (changedObjects.Any(k => k.Item1 == CodeFileName))
+        {
+            WriteCodeValues(progress);
+            names.Add(CodeFileName);
+        }
         int n = Changes.Count;
         Changes.Clear();
         dirtyObjects.Clear();
         RememberGameFiles();
 
         Load(progress);
-        return $"Saved {n} change{(n == 1 ? "" : "s")} into {string.Join(", ", written.Select(w => w.file.FileName))}.";
+        return $"Saved {n} change{(n == 1 ? "" : "s")} into {string.Join(", ", names)}.";
     }
 
     public bool HasBackup => Directory.Exists(BackupFolder) && Directory.GetFiles(BackupFolder).Length > 0;
@@ -849,7 +868,7 @@ public partial class GameData
         {
             string name = Path.GetFileName(f);
             progress($"Restoring {name}...");
-            System.IO.File.Copy(f, Path.Combine(DataFolder, name), true);
+            System.IO.File.Copy(f, GamePathFor(name), true);
             restored.Add(name);
         }
         ForgetMyChanges("before restore");

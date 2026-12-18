@@ -562,7 +562,8 @@ public class MainForm : Form
         "criticalHitChance", "criticalHitMultiplier", "manaRegen", "inherentArmor", "damageEffectiveness",
         "duration", "radius", "rotationSpeed", "repeats", "delay", "shotDelay", "speed", "damage", "cooldown",
         "strengthScaling", "dexterityScaling", "intelligenceScaling", "tickRate", "projectileSpeed",
-        "manaCost", "manaRecoveryRate", "castTime", "skillName", "jumpPower"
+        "manaCost", "manaRecoveryRate", "castTime", "skillName", "jumpPower",
+        "masteryXpMultiplier", "paragonXpStep"
     };
 
     static bool IsKeySetting(Row row)
@@ -718,7 +719,7 @@ public class MainForm : Form
         UpdateStatus();
 
         // A different skill/ability was picked: redraw so its settings appear below.
-        if (row.Kind == RowKind.Link && err == null)
+        if ((row.Kind == RowKind.Link || row.RedrawAfterChange) && err == null)
         {
             var entry = currentEntry;
             BeginInvoke(() =>

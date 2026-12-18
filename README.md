@@ -18,6 +18,7 @@ You don't need to know anything about Unity or modding.
   - which **active skill** and **passive ability** a class has
 - **Class active skills:** mana cost, cooldown, cast time, and damage
 - **Weapon enchantments, companions, status effects, set bonuses, and permanent upgrades**
+- **Mastery:** the XP cost of each of the 30 mastery levels (or all at once with a multiplier) and the paragon level cost. You get 1 perk point per mastery level.
 
 Changed values are highlighted, and the original value is shown next to them. The most useful settings (health, damage, attack speed…) are in **bold**.
 
@@ -81,6 +82,8 @@ Tiny Rogues is a Unity game built with IL2CPP, and its asset files don't contain
 
 Almost all gameplay data lives in `resources.assets` as MonoBehaviours. The editor reads them, shows them as a table, and writes back only the objects you changed. Everything it can't safely edit stays untouched, byte for byte.
 
+The mastery numbers aren't data. They're constants written into the game's code, so the editor finds them by decoding the mastery functions in `GameAssembly.dll` with [Iced](https://github.com/icsharpcode/Iced), changing only those numbers in place. It offers the mastery settings only if the code looks exactly as expected, so after a game update it either finds the right spots again or leaves the file alone.
+
 A big game update can change how the data is laid out. If that happens, the editor may need updating too.
 
 ## License
@@ -92,4 +95,5 @@ The editor's code is released under the [GNU General Public License v3.0](LICENS
 - [AssetsTools.NET](https://github.com/nesrak1/AssetsTools.NET) by nesrak1
 - `classdata.tpk` from [UABEA](https://github.com/nesrak1/UABEA)
 - Cpp2IL / LibCpp2IL by Samboy063
+- [Iced](https://github.com/icsharpcode/Iced) x86 decoder
 - Tiny Rogues is made by its developers, and all game content belongs to them. This repository contains no game files.

@@ -37,6 +37,17 @@ Good to know
     drop-down at the top. "Starting Weapon", "Starting Equipment" and
     "Passive Ability" work the same way. Equipment choices show their kind
     in [brackets] - it's safest to swap a [Helmet] for another [Helmet].
+  - Mastery: "Mastery & Perk Points" sets how much XP each of the 30 mastery
+    levels costs. You get 1 perk point per mastery level, so cheaper levels
+    give you points sooner (30 points at most - the game has 30 levels).
+    "XP cost multiplier" changes all levels at once (0.5 = half the XP).
+    "Paragon XP step" sets the cost of paragon levels after level 30.
+    Your existing mastery XP is counted again with the new costs, so your
+    level can jump up right away. If you later make levels MORE expensive,
+    you may end up with more perks chosen than points; the game may then
+    reset your perk tree.
+    These numbers live in the game's code file (GameAssembly.dll), which is
+    backed up and restored just like the other files.
   - Boss attack patterns (number of bullets, spread, speed, delays) are under
     "Boss & Enemy Attacks", grouped by boss name.
   - Effects shown under an item (for example "Simple Stat") can be shared with

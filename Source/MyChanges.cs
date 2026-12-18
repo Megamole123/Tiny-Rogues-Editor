@@ -82,9 +82,9 @@ public partial class GameData
     Dictionary<string, string> CurrentFingerprints()
     {
         var d = new Dictionary<string, string>();
-        foreach (var name in FilesToLoad)
+        foreach (var name in FilesToLoad.Append(CodeFileName))
         {
-            var fi = new FileInfo(System.IO.Path.Combine(DataFolder, name));
+            var fi = new FileInfo(GamePathFor(name));
             if (fi.Exists) d[name] = $"{fi.Length}|{fi.LastWriteTimeUtc.Ticks}";
         }
         return d;
@@ -121,6 +121,7 @@ public partial class GameData
 
     (string cls, string name, int nth) Signature(Entry e)
     {
+        if (e.File.FileName == CodeFileName) return (e.FullClass, "", 0);
         var list = SameKind(e.File, e.FullClass);
         string name = list.FirstOrDefault(x => x.e == e).name ?? "";
         int nth = list.Where(x => x.name == name).Select(x => x.e).ToList().IndexOf(e);
@@ -188,6 +189,12 @@ public partial class GameData
     {
         foreach (var ((key, path), original) in Changes)
         {
+            if (key.Item1 == CodeFileName)
+            {
+                var cv = CodeValueAt(path);
+                if (cv != null && masteryEntry != null) Remember(masteryEntry, path, original, ValueText(cv.Field));
+                continue;
+            }
             var lf = Files.First(f => f.FileName == key.Item1);
             var e = lf.ByPathId[key.Item2];
             var f = Resolve(fieldCache[key], path);
@@ -216,21 +223,25 @@ public partial class GameData
             RememberGameFiles();
             return GameFilesState.FirstTime;
         }
-        bool same = now.Count == MyChanges.GameFiles.Count && now.All(kv => MyChanges.GameFiles.TryGetValue(kv.Key, out var v) && v == kv.Value);
-        if (same) return GameFilesState.Unchanged;
-
-        // The game files are fresh from Steam: they are the new originals.
-        if (HasBackup)
+        // Only files Steam actually replaced count (a game update may replace just some of them).
+        // Files the list didn't know yet (added in a newer editor version) are simply remembered.
+        var replaced = now.Where(kv => MyChanges.GameFiles.TryGetValue(kv.Key, out var v) && v != kv.Value)
+                          .Select(kv => kv.Key).ToList();
+        if (replaced.Count == 0)
         {
-            foreach (var b in Directory.GetFiles(BackupFolder))
-            {
-                string cur = System.IO.Path.Combine(DataFolder, System.IO.Path.GetFileName(b));
-                if (!System.IO.File.Exists(cur)) continue;
-                progress($"Backing up the new {System.IO.Path.GetFileName(b)}...");
-                System.IO.File.Copy(cur, b, true);
-            }
+            if (now.Keys.Any(k => !MyChanges.GameFiles.ContainsKey(k))) RememberGameFiles();
+            return GameFilesState.Unchanged;
         }
-        if (MyChanges.Changes.Count == 0) { RememberGameFiles(); return GameFilesState.Unchanged; }
+
+        // Those files are fresh from Steam: they are the new originals.
+        foreach (var name in replaced)
+        {
+            string b = System.IO.Path.Combine(BackupFolder, name);
+            if (!System.IO.File.Exists(b)) continue;
+            progress($"Backing up the new {name}...");
+            System.IO.File.Copy(GamePathFor(name), b, true);
+        }
+        if (!MyChanges.Changes.Any(c => replaced.Contains(c.File))) { RememberGameFiles(); return GameFilesState.Unchanged; }
         return GameFilesState.Replaced;
     }
 
@@ -251,8 +262,21 @@ public partial class GameData
         foreach (var c in MyChanges.Changes.ToList())
         {
             string what = $"{c.Item}: {Pretty.Words(c.Path.Split('.').Last(p => p != "m_PathID"))}";
-            var e = Locate(c.File, c.PathId, c.Class, c.Name, c.Nth);
-            var f = e == null ? null : Resolve(GetFields(e), c.Path);
+            Entry? e;
+            AssetTypeValueField? f;
+            CodeValue? cv = null;
+            if (c.File == CodeFileName)
+            {
+                what = $"Mastery: {Pretty.Words(c.Path)}";
+                cv = CodeValueAt(c.Path);
+                e = cv == null ? null : masteryEntry;
+                f = cv?.Field;
+            }
+            else
+            {
+                e = Locate(c.File, c.PathId, c.Class, c.Name, c.Nth);
+                f = e == null ? null : Resolve(GetFields(e), c.Path);
+            }
             if (e == null || f?.Value == null) { failed.Add(what + " (no longer in the game)"); continue; }
 
             string value = c.Value;
@@ -266,7 +290,7 @@ public partial class GameData
             string before = ValueText(f);
             c.PathId = e.Info.PathId;
             if (before == value) { ok++; continue; }
-            var err = SetValue(new Row { Owner = e, Field = f, Path = c.Path }, value);
+            var err = SetValue(new Row { Owner = e, Field = f, Path = c.Path, Min = cv?.Min, Max = cv?.Max }, value);
             if (err != null) { failed.Add($"{what} ({err})"); continue; }
             c.Original = before; // the updated game's own value
             c.Value = value;
@@ -278,8 +302,8 @@ public partial class GameData
         string report = $"Put back {ok} of your {ok + failed.Count} changes.";
         if (failed.Count > 0)
         {
-            report += "\n\nThese could not be put back because the game changed:\nâ€¢ " +
-                      string.Join("\nâ€¢ ", failed.Take(15)) + (failed.Count > 15 ? $"\nâ€¢ ...and {failed.Count - 15} more" : "");
+            report += "\n\nThese could not be put back because the game changed:\n• " +
+                      string.Join("\n• ", failed.Take(15)) + (failed.Count > 15 ? $"\n• ...and {failed.Count - 15} more" : "");
         }
         return report;
     }
